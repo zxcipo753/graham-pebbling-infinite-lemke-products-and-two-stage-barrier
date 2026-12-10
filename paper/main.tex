@@ -1,0 +1,495 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.35in,textheight=8.72in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={Clique Enlargements, Lemke Products, and the Two-Stage Barrier in Graham's Pebbling Conjecture},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdflang={en},
+  pdfkeywords={graph pebbling, Graham's conjecture, Cartesian product, Lemke graphs, two-pebbling property, clique enlargement}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\boxprod}{\mathbin{\square}}
+
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\parindent}{1.2em}
+\setlength{\skip\footins}{17pt plus 3pt minus 1pt}
+
+\title{Clique Enlargements, Lemke Products, and the Two-Stage Barrier\\in Graham's Pebbling Conjecture}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Graham's pebbling conjecture asserts that the pebbling number of the Cartesian product of two finite connected graphs satisfies \(\pi(G\boxprod H)\le \pi(G)\pi(H)\). Almost all known general product theorems rely on the two-pebbling property for at least one factor, while the best known universal upper bound remains \(2\pi(G)\pi(H)\). We establish four complementary results addressing both barriers and the classical family of order-eight Lemke products. First, we prove that for any finite connected graphs \(G\) and \(H\) with \(|V(G)|\ge 2\), enlarging vertices of \(G\) into arbitrary nonempty cliques via \(k\) true-twin additions produces a graph \(G_k\) whose product pebbling number exceeds \(|V(G_k\boxprod H)|\) by at most a constant depending only on \(G\) and \(H\). Whenever \(\pi(H)>|V(H)|\), Graham's inequality holds for all sufficiently large \(k\) with no two-pebbling hypothesis on either factor; combining this with an exact all-\(t\) formula \(\pi_t(A_k)=8t+k\) and defect \(\delta(A_k)=2\) yields an explicit infinite family \(A_k\boxprod H\) (\(k\ge 63\)) in which both factors are Lemke graphs yet Graham's conjecture holds unconditionally. Second, we prove that the universal factor \(2\) is sharp for all two-stage routing strategies that switch coordinates at most once, via explicit boards of mass \(2n^2-4n+3\) on \(Q_d\boxprod Q_d\) (\(n=2^d\)) that are solvable in three stages along a single geodesic. Third, across all \(253\) unordered products of the \(22\) order-eight Lemke graphs, we prove unconditionally that every \(64\)-pebble configuration occupying at least \(56\) vertices reaches every root, and that all \(2^{36}\) interior-singleton placements paired with complementary antipodal corner stock reach the target while defeating both two-stage routing orders. Finally, we prove by exact spanning-subgraph inclusion that a recent all-support claim for the classical Lemke square transports to exactly \(36\) of the \(253\) order-eight Lemke products, and we provide a standalone exact-integer verifier certifying all finite reductions and all \(328\) published Lemke graphs of orders eight and nine.
+\end{abstract}
+
+\section{Introduction}
+
+Throughout this paper, all graphs are finite, simple, and connected. A \emph{pebble configuration} on a graph \(G=(V,E)\) is a function \(C\colon V\to\mathbb{Z}_{\ge 0}\) of total mass \(|C|=\sum_{v\in V}C(v)\) and support \(\supp(C)=\{v\in V:C(v)>0\}\). A \emph{pebbling move} along an edge \(uv\in E\) removes two pebbles from \(u\) and places one pebble on \(v\). For a root vertex \(r\in V\) and an integer \(t\ge 1\), a configuration \(C\) is \emph{\((r,t)\)-solvable} if some finite sequence of pebbling moves results in at least \(t\) pebbles on \(r\). The \emph{\(t\)-pebbling number} \(\pi_t(G,r)\) is the smallest integer \(m\) such that every configuration of mass \(m\) is \((r,t)\)-solvable, and \(\pi_t(G)=\max_{r\in V}\pi_t(G,r)\). We write \(\pi(G)=\pi_1(G)\).
+
+Two elementary lower bounds recur throughout graph pebbling: placing one pebble on every vertex other than \(r\) yields \(\pi(G)\ge |V(G)|\), and placing \(2^D-1\) pebbles at distance \(D=\diam(G)\) from \(r\) yields \(\pi(G)\ge 2^D\). A graph satisfying \(\pi(G)=|V(G)|\) is called \emph{Class~\(0\)}. A graph \(G\) satisfies the \emph{two-pebbling property} if every configuration \(C\) with \(|C|+|\supp(C)|>2\pi(G)\) is \((r,2)\)-solvable for every \(r\in V\). Following the pebbling literature, a graph that fails the two-pebbling property is called a \emph{Lemke graph}.
+
+In her 1989 paper on hypercubes, Chung~\cite{Chung89} recorded Graham's conjecture that for all connected graphs \(G\) and \(H\),
+\begin{equation}\label{eq:graham}
+ \pi(G\boxprod H)\le \pi(G)\pi(H),
+\end{equation}
+where \(G\boxprod H\) denotes the Cartesian product on \(V(G)\times V(H)\) in which two vertices are adjacent precisely when they agree in one coordinate and are adjacent in the other. Classical proofs of~\eqref{eq:graham} establish the inequality when one factor belongs to a structured class---such as trees, complete graphs, cycles, or hypercubes---and the other satisfies the two-pebbling property (or the stronger odd two-pebbling property)~\cite{Chung89,SnevilyFoster00,Herscovici26}; see also~\cite{GaoYin17,Pleanmani19} for specific Lemke or complete-bipartite partners, and~\cite{Huang26} for Cartesian powers of \(C_5\). For general connected graphs, however, the sharpest known universal multiplicative factor remains \(2\): Asplund, Hurlbert, and Kenter~\cite{AsplundHurlbertKenter18} proved \(\pi(G\boxprod H)\le 2\pi(G)\pi(H)\) and \((\pi(G)+|V(G)|)\pi(H)\), and Pleanmani, Nupo, and Worawiset~\cite{PleanmaniNupoWorawiset22} refined this for fixed pairs to \((2-1/\min\{\pi(G),\pi(H)\})\pi(G)\pi(H)\), whose supremum is still~\(2\).
+
+Because the two-pebbling property is the engine behind standard fiber inductions, products of two Lemke graphs---especially the \(22\) order-eight Lemke graphs enumerated by Cusack, Green, Bekmetjev, and Powers~\cite{CusackGreenBekmetjevPowers19}---have long been viewed as the prime testbed for Graham's conjecture. Earlier bounds on the classical Lemke square \(L_1\boxprod L_1\) progressed from weight-function and integer-programming upper bounds of \(96\) and \(85\)~\cite{KenterSkipperWilson19,FloccoPulajYerger23} to Lean-checked bounds of \(94\) and \(78\)~\cite{Nobles26,Uyar26}, while Pulaj, Wood, and Yerger~\cite{PulajWoodYerger24} verified all products of order-eight Lemke graphs for configurations supported on at most four vertices. Very recently, Yang~\cite{Yang26} deposited an all-support verification claiming \(\pi(L_1\boxprod L_1)=64\) (requiring a \(150\,\text{GB}\) external certificate replay).
+
+The present paper makes four distinct contributions to this landscape, without assuming Yang's external certificate.
+
+\begin{enumerate}
+ \item \emph{An infinite family of Lemke\(\times\)Lemke products satisfying Graham's conjecture.} Standard fiber arguments lose a multiplicative factor because a Lemke factor fails two-pebbling. We observe instead that replacing vertices of any graph \(G\) by cliques via \(k\) true-twin additions increases the \(t\)-pebbling number \(\pi_t(G_k)\) by only \(+k\) (independent of \(t\)), whereas the product target budget \(\pi(G_k)\pi(H)\) grows by at least \(k\pi(H)\) while the order grows by \(k|V(H)|\). Whenever \(\pi(H)>|V(H)|\), the linear slack \(k(\pi(H)-|V(H)|)\) eventually absorbs all base-graph losses (Theorem~\ref{thm:twin-product}), with no two-pebbling assumption on either factor. Pairing this with an exact formula \(\pi_t(A_k)=8t+k\) and exact two-pebbling defect \(\delta(A_k)=2\) for the doppelganger clique enlargements of the maximal order-eight Lemke graph (Theorem~\ref{thm:Ak-defect}) and the ten-vertex non-Class-\(0\) Lemke graph of~\cite{CusackPowersBekmetjev18} produces an explicit infinite family \(A_k\boxprod H\) (\(k\ge 63\)) of products of two Lemke graphs satisfying~\eqref{eq:graham} (Corollary~\ref{cor:lemke-lemke}).
+ \item \emph{Sharpness of the factor \(2\) for two-stage strategies.} Why has no general argument broken the constant \(2\) in \(\pi(G\boxprod H)\le 2\pi(G)\pi(H)\)? We prove that for two-stage strategies---where all moves in one coordinate precede all moves in the other, in whichever order is more favourable---the worst-case ratio is asymptotically exact at \(2\) (Theorem~\ref{thm:two-stage}). Explicit configurations of mass \(2n^2-4n+3\) on \(Q_d\boxprod Q_d\) (\(n=2^d\)) defeat both two-stage orders yet are solved in three stages along a single geodesic. Any proof lowering the universal multiplier below \(2\) must therefore genuinely interleave moves between coordinates.
+ \item \emph{Unconditional dense and antipodal theorems across all \(253\) order-eight Lemke products.} Even if \(\pi(L_1\boxprod L_1)=64\), spanning-subgraph inclusion transports this equality to only \(36\) of the \(253\) unordered products of order-eight Lemke graphs (Proposition~\ref{prop:span-count}), leaving the other five minimal products open. Independently of~\cite{Yang26}, we prove that across all \(253\) products every \(64\)-pebble board with support at least \(56\) reaches every root (Theorem~\ref{thm:dense}), via an exact census of \(1{,}235{,}868\) separating sets and biconnected slide bounds. We also prove that for every antipodal root-source pair at distance \(6\) in any of the \(253\) products, all \(2^{36}=68{,}719{,}476{,}736\) interior-singleton placements paired with complementary corner stock reach the root (Theorem~\ref{thm:antipodal}), even though every nonempty interior choice defeats both two-stage orders.
+ \item \emph{Standalone exact verification.} Every finite step---including recertification of all \(328\) published Lemke graphs of orders eight and nine, all \(1{,}235{,}868\) dense cuts, all three \(2^{36}\)-board antipodal partition trees, and \(79{,}138\) adversarial search instances---is certified offline in pure integer arithmetic by the companion standard-library script \texttt{verify\_pebbling.py} (in the \texttt{verification/} directory), which uses explicit runtime checks with zero \texttt{assert} statements and passes with byte-identical output under both \texttt{python3 -I -B} and \texttt{python3 -O -I -B}.
+\end{enumerate}
+
+\section{Exact Reachability and Fractional Limits}
+
+Before analyzing two-stage barriers and Lemke products, we record two foundational reachability characterizations that govern both our proofs and our computational certificates.
+
+\begin{proposition}[Integer balance characterization~\cite{MilansClark06,PulajWoodYerger24}]\label{prop:balance}
+Let \(G=(V,E)\) be a connected graph, and let \(C,b\colon V\to\mathbb{Z}_{\ge 0}\) be nonnegative integer vectors. There exists a legal sequence of pebbling moves transforming \(C\) into a configuration \(C'\ge b\) if and only if there exist nonnegative integers \(x_{uv}\) for all oriented edges \((u,v)\) of \(G\) satisfying
+\begin{equation}\label{eq:balance}
+ C(v)+\sum_{u\sim v}x_{uv}-2\sum_{w\sim v}x_{vw}\ge b(v)\qquad\text{for all }v\in V.
+\end{equation}
+No explicit acyclicity constraint on \(x\) is required.
+\end{proposition}
+
+\begin{proof}
+Counting moves along each oriented edge of a legal sequence gives a nonnegative integer solution to~\eqref{eq:balance}. Conversely, suppose \(x\in\mathbb{Z}_{\ge 0}^{\vec{E}}\) satisfies~\eqref{eq:balance}. Whenever the positive support of \(x\) contains a directed simple cycle, let \(m\ge 1\) be the minimum multiplicity on that cycle and subtract \(m\) from each arc of the cycle. Every vertex on the cycle loses \(m\) incoming units and \(2m\) outgoing units, so its left-hand side in~\eqref{eq:balance} strictly increases by \(m\), while at least one arc leaves the positive support. Iterating terminates at an acyclic nonnegative integer solution \(y\) of~\eqref{eq:balance}. Ordering \(V\) topologically along the directed acyclic graph of positive arcs of \(y\), each vertex \(v\) receives all \(\sum_{u\sim v}y_{uv}\) incoming pebbles before its turn, at which point~\eqref{eq:balance} guarantees that its stock is at least \(2\sum_{w\sim v}y_{vw}+b(v)\); executing all outgoing moves from \(v\) leaves at least \(b(v)\) pebbles on \(v\).
+\end{proof}
+
+Note that an unpeeled feasible flow can fail to be orderable (for instance, a \(2\)-cycle between two vertices each holding one pebble), so cycle peeling is essential. Summing~\eqref{eq:balance} over all \(v\in V\) also shows \(\sum x_{uv}\le |C|-\sum b(v)\).
+
+Next, consider the linear relaxation in which stocks and moves are real and nonnegative.
+
+\begin{proposition}[Fractional optimum and asymptotic multiplicativity~\cite{HerscoviciHesterHurlbert13}]\label{prop:fractional}
+For a configuration \(C\) on \(G\) and target root \(r\), define the distance weight
+\[
+ W_r(C)=\sum_{v\in V} 2^{-d_G(v,r)}\,C(v).
+\]
+Under divisible nonnegative moves, the maximum stock deliverable to \(r\) is exactly \(W_r(C)\). Moreover, the asymptotic pebbling number \(\widehat\pi(G)=\lim_{t\to\infty}\pi_t(G)/t\) equals \(2^{\diam(G)}\) and satisfies exact multiplicativity \(\widehat\pi(G\boxprod H)=\widehat\pi(G)\widehat\pi(H)\).
+\end{proposition}
+
+\begin{proof}
+For every edge \(uv\in E\), \(d_G(v,r)\ge d_G(u,r)-1\), so \(2^{-d_G(v,r)}\le 2\cdot 2^{-d_G(u,r)}\). Hence each fractional move \(u\to v\) cannot increase \(W_r\), while routing every vertex's stock along a shortest path to \(r\) achieves \(W_r(C)\) at \(r\). For the integral limit, placing \(2^{\diam(G)}t-1\) pebbles at an antipodal vertex gives \(\pi_t(G)\ge 2^{\diam(G)}t\). Conversely, any board of mass \(2^{\diam(G)}t+|V(G)|(2^{\diam(G)}-1)\) contains at least \(t\) disjoint single-vertex packets of size \(2^{\diam(G)}\), each able to deliver one pebble along a shortest path, so \(\pi_t(G)/t\to 2^{\diam(G)}\). Because \(\diam(G\boxprod H)=\diam(G)+\diam(H)\), exact multiplicativity follows.
+\end{proof}
+
+Proposition~\ref{prop:fractional} clarifies why hunting for counterexamples to Graham's conjecture cannot rely on linear-programming infeasibility alone: at total mass \(|C|=\pi(G)\pi(H)\ge 2^{\diam(G)+\diam(H)}=2^{\diam(G\boxprod H)}\), every configuration automatically satisfies \(W_r(C)\ge 1\) for every root \(r\). Any unsolvable board at the conjectured threshold must therefore be a pure integrality-gap obstruction. Even on a single classical Lemke graph \(L_1\), the board \((0,0,0,1,8,1,1,1)\) (in the zero-based labelling of Table~\ref{tab:min-lemke}) has \(W_1=2\) yet cannot deliver two pebbles to vertex~\(1\).
+
+\section{The Sharp Factor-Two Barrier for Two-Stage Strategies}
+
+Every general upper bound of the form \(\pi(G\boxprod H)\le 2\pi(G)\pi(H)\) in the literature~\cite{AsplundHurlbertKenter18,PleanmaniNupoWorawiset22} uses a \emph{two-stage} strategy: first move pebbles exclusively within \(H\)-fibers (each copy \(\{u\}\boxprod H\)) to push stock into the root's \(G\)-layer \(G\boxprod\{s\}\), and then move exclusively within that \(G\)-layer to reach the root \((r,s)\)---or perform the analogous two stages in the reverse coordinate order.
+
+Formally, call a move sequence on \(G\boxprod H\) \emph{two-stage} if all moves along edges of one factor precede all moves along edges of the other; the choice of which factor goes first may depend on both the configuration and the target root, and arbitrary moves (including moves away from the root) are allowed within each stage. Let \(T(G,H)\) denote the smallest integer \(m\) such that every configuration of mass \(m\) on \(G\boxprod H\) admits a two-stage solution for every root.
+
+It is natural to ask whether a sharper accounting of the two coordinate orders---picking the better order dynamically per board---can already push the universal multiplier strictly below \(2\). The next theorem shows that the answer is no: the constant \(2\) is completely sharp for two-stage routing, even on Cartesian squares of hypercubes where Graham's conjecture itself holds with equality.
+
+\begin{theorem}[Sharp two-stage barrier]\label{thm:two-stage}
+Over all finite connected graphs \(G\) and \(H\),
+\[
+ \sup_{G,H}\frac{T(G,H)}{\pi(G)\pi(H)}=2.
+\]
+More explicitly, for every integer \(d\ge 2\) and \(n=2^d\), there is a configuration on \(Q_d\boxprod Q_d\) of total mass \(2n^2-4n+3\) that admits no two-stage solution in either coordinate order, yet admits a three-stage solution along a single geodesic.
+\end{theorem}
+
+\begin{proof}
+For the upper bound, set \(m=|V(G)|\), \(p=\pi(G)\), and \(q=\pi(H)\). Given a root \((r,s)\) and a configuration \(C\), consider routing within \(H\)-fibers first. If the fiber \(\{u\}\boxprod H\) starts with \(s_u\) pebbles, partitioning them into disjoint packets of size \(q\) delivers \(\lfloor s_u/q\rfloor\) pebbles to \((u,s)\). If this first stage fails to supply \(p\) pebbles in \(G\boxprod\{s\}\), then \(\sum_{u\in V(G)}\lfloor s_u/q\rfloor\le p-1\), so \(|C|\le q(p-1)+m(q-1)=pq+(m-1)(q-1)-1\). Swapping the roles of \(G\) and \(H\) gives
+\[
+ \pi(G\boxprod H)\le T(G,H)\le pq+\min\bigl\{(m-1)(q-1),\,(|V(H)|-1)(p-1)\bigr\}\le 2pq.
+\]
+
+For the lower bound, let \(Q_d\) be the \(d\)-dimensional hypercube on \(\{0,1\}^d\) with \(o=0^d\) and \(z=1^d\), so \(\pi(Q_d)=n=2^d\)~\cite{Chung89} (recall that Chung's simultaneous induction on one-pebble delivery at mass \(2^d\) and two-pebble delivery when mass plus the number of odd piles exceeds \(2^{d+1}\) establishes \(\pi(Q_d)=2^d\), matching the antipodal stack lower bound). Root \(Q_d\boxprod Q_d\) at \((o,o)\), place \(n^2-1\) pebbles at \((z,z)\), place one pebble on each vertex \((x,y)\) with \(x,y\notin\{o,z\}\), and leave all other vertices empty. The total mass is
+\[
+ (n^2-1)+(n-2)^2=2n^2-4n+3.
+\]
+Suppose the second coordinate moves first. Every row \(\{x\}\boxprod Q_d\) with \(x\ne z\) contains only singletons (hence is completely immobile) and has zero pebbles in column \(o\). The row \(\{z\}\boxprod Q_d\) contains only the single stack of \(n^2-1\) pebbles at distance \(d\) from \((z,o)\), so by Proposition~\ref{prop:fractional} at most \(\lfloor(n^2-1)/2^d\rfloor=n-1\) pebbles can reach \((z,o)\). At the end of the first stage, the root column \(Q_d\boxprod\{o\}\) holds at most \(n-1\) pebbles, all at \((z,o)\) at distance \(d\) from \((o,o)\); by Proposition~\ref{prop:fractional} again, its distance weight to \((o,o)\) is \((n-1)/n<1\), so the second stage cannot reach \((o,o)\). By symmetry between the two coordinates, moving in the first coordinate first also fails. Hence \(T(Q_d,Q_d)\ge 2n^2-4n+4\), and
+\[
+ \frac{T(Q_d,Q_d)}{\pi(Q_d)^2}\ge 2-\frac{4}{n}+\frac{4}{n^2}\longrightarrow 2\qquad(d\to\infty).
+\]
+
+To see that three stages suffice on the exact same board, follow a geodesic from \((z,z)\) to \((o,o)\) that flips one bit of the first coordinate to reach an interior vertex \((x',z)\) with \(x'\notin\{o,z\}\), then flips \(d-1\) bits of the second coordinate to reach \((x',y')\) with \(y'\notin\{o,z\}\), then flips the final bit of the second coordinate, and finally flips the remaining \(d-1\) bits of the first coordinate. After \(j=d\) steps from \((z,z)\) to \((x',y')\), the stack of \(2^{2d}-1\) pebbles delivers \(\lfloor(2^{2d}-1)/2^d\rfloor=2^d-1\) pebbles to \((x',y')\), where the initial singleton brings the stock to \(2^d\), which suffices for the remaining \(d\) steps to \((o,o)\).
+\end{proof}
+
+\begin{remark}[Diameter-two specialization]\label{rem:diam2}
+Every graph \(H\) of diameter two satisfies the two-pebbling property and \(\pi(H)\in\{|V(H)|,|V(H)|+1\}\)~\cite{PachterSnevilyVoxman95,ClarkeHochbergHurlbert97}, yet Graham's conjecture remains open for \(G\boxprod H\) with \(G\) arbitrary and \(\diam(H)=2\). Using the multiple-pebbling bound \(\pi_u(H)\le \pi(H)+4(u-1)\) of Herscovici, Hester, and Hurlbert~\cite[Theorem~2.7]{HerscoviciHesterHurlbert13}, a two-stage fiber bound gives: if each \(H\)-fiber delivers at most \(b_i\) pebbles to the root's \(G\)-layer, its initial mass is at most \(q-1+4b_i\); on failure \(\sum b_i\le p-1\), whence
+\[
+ \pi(G\boxprod H)\le m(q-1)+4(p-1)+1 < \Bigl(1+\frac{3}{q}\Bigr)pq\le \frac{7}{4}pq
+\]
+for all \(G\) and all diameter-two \(H\) with \(q=\pi(H)\ge 4\) (where \(m=|V(G)|\le p=\pi(G)\)). This already implies Graham's inequality whenever \((q-1)(p-m)\ge 3(p-1)\), leaving the hard regime where \(G\) is Class~\(0\) (such as a Lemke graph).
+\end{remark}
+
+\section{True-Twin Clique Enlargements and Infinite Lemke Products}
+
+To quantify how severely a graph violates the two-pebbling property, define the \emph{two-pebbling defect}
+\[
+ \delta(G)=\max_{\substack{C,r\\C\text{ not }(r,2)\text{-solvable}}}\bigl(|C|+|\supp(C)|-2\pi(G)\bigr).
+\]
+Thus \(G\) has the two-pebbling property if and only if \(\delta(G)\le 0\), and \(G\) is a Lemke graph if and only if \(\delta(G)\ge 1\). Note that \(\pi_2(G)\le 2\pi(G)\) holds universally (by partitioning any board of mass \(2\pi(G)\) into two boards of mass \(\pi(G)\)), so \(\pi_2(G)\) alone cannot detect a Lemke graph; the support term in \(\delta(G)\) is essential.
+
+Adding a \emph{true twin} of a vertex \(x\in V(G)\) means adjoining a new vertex \(x'\) adjacent to \(x\) and to every neighbour of \(x\). Iterating this operation \(k\) times replaces each vertex \(v\in V(G)\) by a nonempty clique \(U_v\) with complete adjacency between cliques of adjacent original vertices. Cusack, Powers, and Bekmetjev~\cite{CusackPowersBekmetjev18} introduced true-twin enlargements of Lemke graphs (which they termed \emph{doppelgangers}) to produce infinite families of Lemke graphs of defect at least \(2\), and asked whether defect \(3\) can occur. We first prove that true-twin enlargement of a simplicial vertex in a Class-\(0\) graph never increases the defect and shifts every \(\pi_t\) by exactly \(+k\).
+
+\begin{lemma}[Simplicial singleton deletion]\label{lem:simplicial}
+Let \(G\) be a connected graph, let \(u\in V(G)\) be a simplicial vertex (whose neighbourhood \(N(u)\) induces a clique), and let \(r\ne u\) be a root. If a configuration \(C\) satisfies \(C(u)\le 1\), then \(C\) is \((r,t)\)-solvable on \(G\) if and only if the restriction \(C|_{G-u}\) is \((r,t)\)-solvable on \(G-u\).
+\end{lemma}
+
+\begin{proof}
+Sufficiency is immediate. For necessity, let \(x\in\mathbb{Z}_{\ge 0}^{\vec{E}}\) be an acyclic integer flow certifying \((r,t)\)-solvability via Proposition~\ref{prop:balance}, and write \(I=\sum_{w\sim u}x_{wu}\) and \(O=\sum_{w\sim u}x_{uw}\). Since \(b(u)=0\) and \(C(u)\le 1\),~\eqref{eq:balance} gives \(1+I-2O\ge 0\), so \(I\ge O\) whenever \(O>0\) (and trivially when \(O=0\)). Pair each unit of outgoing flow \(u\to w'\) with a distinct unit of incoming flow \(w\to u\). Because \(x\) is acyclic, \(w\ne w'\); because \(u\) is simplicial, \(ww'\in E(G-u)\). Replace each paired two-step path \(w\to u\to w'\) by a single direct move \(w\to w'\) (and discard any unpaired incoming arcs into \(u\)). Each such shortcut leaves the outgoing total from \(w\) unchanged (or reduced if unpaired), preserves the incoming total to \(w'\), and removes all flow incident to \(u\). The resulting flow on \(G-u\) satisfies~\eqref{eq:balance} for \(C|_{G-u}\) and \(b|_{G-u}\), so Proposition~\ref{prop:balance} yields \((r,t)\)-solvability on \(G-u\).
+\end{proof}
+
+\begin{theorem}[Exact \(t\)-pebbling numbers and defect of the clique-enlarged Lemke family]\label{thm:Ak-defect}
+Let \(A\) be the unique maximal order-eight Lemke graph, with graph6 encoding \texttt{GQjnd[}, and label its vertices \(0,\dots,7\) so that \(x=4\) has clique neighbourhood \(\{0,2,5,7\}\) and \(r=3\) lies at distance \(3\) from \(x\). For each integer \(k\ge 0\), let \(A_k\) be obtained by replacing \(x\) with a clique \(U\) of \(k+1\) true twins. Then for every \(k\ge 0\) and every \(t\ge 1\),
+\[
+ \pi_t(A_k)=8t+k\qquad\text{and}\qquad \delta(A_k)=2.
+\]
+\end{theorem}
+
+\begin{proof}
+We first establish the base case \(k=0\) (the graph \(A\)) using exact finite box-covering certificates verified in \texttt{verification/verify\_pebbling.py}. Since \(A\) contains the minimal order-eight Lemke graph \(L_1\) as a spanning subgraph (verified in Section~\ref{sec:lemke}), \(\pi(A)=8\). For two-pebbling, the board \(C_0=(1,0,1,0,9,1,0,1)\) rooted at \(r=3\) has \(|C_0|=13\), \(|\supp(C_0)|=5\), and is certified \((3,2)\)-unsolvable by exact state closure, giving \(\delta(A)\ge 13+5-16=2\). Conversely, for each of the eight roots of \(A\), an exact branch-and-bound box certificate (requiring \(16{,}043\) nontrivial boxes in total) proves that every configuration with \(|C|+|\supp(C)|\ge 19\) is \((r,2)\)-solvable. Hence \(\delta(A)=2\).
+
+Now let \(k\ge 1\) and consider any configuration \(C\) on \(A_k\) with twin clique \(U\) of size \(k+1\).
+
+\emph{Case 1: Target \(v\notin U\).} Compress the stock on \(U\) onto the representative vertex \(x\) of \(A\) by placing on \(x\) all \(\sum_{u\in U}\lfloor C(u)/2\rfloor\) disjoint pairs from \(U\), together with a single odd pebble if at least one vertex of \(U\) has odd stock. Call the resulting configuration on \(A\) by \(C_{\mathrm{comp}}\). At most one pebble is discarded from each of the \(k\) additional twins, so \(|C_{\mathrm{comp}}|\ge |C|-k\) and \(|C_{\mathrm{comp}}|+|\supp(C_{\mathrm{comp}})|\ge |C|+|\supp(C)|-2k\). Moreover, any move sequence from \(C_{\mathrm{comp}}\) solving \(v\) on \(A\) lifts to \(A_k\): keep every initial pair at its original twin, place the single retained odd pebble at its original twin, credit all subsequent arrivals into \(x\) to that same twin, and execute each departure from \(x\) to an external neighbour \(w\in N_A(x)\) either from an available initial pair at its twin or from two credited pebbles at the designated twin (valid because every twin is adjacent to \(w\)). Thus if \(|C|\ge 8t+k\), then \(|C_{\mathrm{comp}}|\ge 8t\), which splits into \(t\) boards of mass \(8=\pi(A)\) and delivers \(t\) pebbles to \(v\). Similarly, if \(C\) is not \((v,2)\)-solvable, then \(C_{\mathrm{comp}}\) is not \((v,2)\)-solvable on \(A\), so \(|C_{\mathrm{comp}}|+|\supp(C_{\mathrm{comp}})|\le 18\) and hence \(|C|+|\supp(C)|\le 18+2k\).
+
+\emph{Case 2: Target \(v\in U\).} Write \(a=C(v)\) and let \(p=\sum_{u\in U\setminus\{v\}}\lfloor C(u)/2\rfloor\) be the number of disjoint pairs on the other \(k\) twins. Moving those pairs directly to \(v\) yields \(a+p\) pebbles on \(v\). If \(a+p<t\), note that the stock on \(U\setminus\{v\}\) is at most \(2p+k\). Hence when \(|C|\ge 8t+k\), the stock outside \(U\) is at least
+\[
+ 8t+k-a-(2p+k)=8t-a-2p\ge 8(t-a-p),
+\]
+because \(a+p<t\) implies \(7a+6p\ge 0\). Partitioning the exterior stock into \(t-a-p\) packets of size \(8\) and routing them in the copy of \(A\) obtained by deleting \(U\setminus\{v\}\) delivers the remaining \(t-a-p\) pebbles to \(v\). Thus \(\pi_t(A_k,v)\le 8t+k\).
+
+For the defect at \(v\in U\), suppose \(C\) is not \((v,2)\)-solvable. Then \(a+p\le 1\). If \(p=0\), deleting the \(k\) vertices of \(U\setminus\{v\}\) removes at most one pebble per deleted vertex, reducing \(|C|+|\supp(C)|\) by at most \(2k\) and leaving a \((v,2)\)-unsolvable board on \(A\); hence \(|C|+|\supp(C)|\le 18+2k\). If \(p=1\), then \(a=0\) and exactly one twin \(u^*\in U\setminus\{v\}\) holds a pair (with \(C(u^*)\in\{2,3\}\)), while every other twin in \(U\setminus\{v,u^*\}\) holds at most one pebble. Move one pair from \(u^*\) to \(v\) (giving \(v\) stock \(1\)) and delete \(U\setminus\{v\}\). If \(C(u^*)=2\), this removes \(u^*\) and the \(k-1\) other twins for a net drop in mass plus support of at most \(1+2(k-1)=2k-1\); if \(C(u^*)=3\), the net drop in mass plus support is at most \(2+2(k-1)=2k\). The resulting board on \(A\) is still \((v,2)\)-unsolvable, so again \(|C|+|\supp(C)|\le 18+2k\).
+
+\emph{Lower bounds.} Because \(N_A(x)=\{0,2,5,7\}\) is a clique, every added twin in \(U\setminus\{x\}\) is simplicial in \(A_k\), and remains simplicial as twins are deleted one by one. For \(\pi_t(A_k)\), place \(8t-1\) pebbles on \(x\) and one pebble on each of the \(k\) added twins, with target \(r=3\). Applying Lemma~\ref{lem:simplicial} \(k\) times reduces reachability to the board with \(8t-1\) pebbles at distance \(3\) from \(r\) in \(A\), which has \(W_r=(8t-1)/8<t\) and is therefore \((r,t)\)-unsolvable by Proposition~\ref{prop:fractional}. Hence \(\pi_t(A_k)=8t+k\). Likewise, extending the \((3,2)\)-unsolvable board \(C_0\) on \(A\) by placing one pebble on each of the \(k\) added twins produces a \((3,2)\)-unsolvable board on \(A_k\) (by \(k\) applications of Lemma~\ref{lem:simplicial}) of mass plus support \((13+k)+(5+k)=18+2k=2\pi(A_k)+2\), proving \(\delta(A_k)=2\).
+\end{proof}
+
+The exact same compression and simplicial-deletion argument establishes a general replication principle for arbitrary Class-\(0\) graphs.
+
+\begin{corollary}[Clique replication of Class-\(0\) graphs]\label{cor:replication}
+Let \(G\) be a Class-\(0\) graph with \(|V(G)|\ge 2\), and let \(G_k\) be obtained by replacing any vertex \(x\in V(G)\) with a clique of \(k+1\) true twins. Then \(\pi(G_k)=\pi(G)+k\) and \(\delta(G_k)\le\delta(G)\). If moreover \(x\) is simplicial and some root \(r\ne x\) satisfies \(2^{d_G(x,r)}=\pi(G)\), then \(\pi_t(G_k)=t\pi(G)+k\) for every \(t\ge 1\); if \(x\) is simplicial and \(G\) attains \(\delta(G)\) at a root \(r\ne x\), then \(\delta(G_k)=\delta(G)\).
+\end{corollary}
+
+\begin{proof}
+Set \(p=\pi(G)=|V(G)|\ge 2\). Replacing \(8\) by \(p\) in Cases~1 and~2 of the proof of Theorem~\ref{thm:Ak-defect} yields \(\pi_t(G_k)\le pt+k\) for all \(t\ge 1\) and \(\delta(G_k)\le \delta(G)\), because \(a+p'<t\) still implies \(pt-a-2p'\ge p(t-a-p')\) whenever \(p\ge 2\). At \(t=1\), \(\pi(G_k)\ge |V(G_k)|=p+k\) forces equality. Under the simplicial hypotheses, iterating Lemma~\ref{lem:simplicial} on the antipodal stack of mass \(tp-1\) (or on a defect-attaining board at \(r\ne x\)) augmented by \(k\) twin singletons yields the matching lower bounds.
+\end{proof}
+
+We now show that the additive \(+k\) shift in \(\pi_t(G_k)\) unlocks Graham's inequality for arbitrary non-Class-\(0\) partners \(H\) without any two-pebbling hypothesis.
+
+\begin{theorem}[True-twin product bound]\label{thm:twin-product}
+Let \(G\) and \(H\) be finite connected graphs with \(m=|V(G)|\ge 2\), \(p=\pi(G)\), \(h=|V(H)|\), and \(q=\pi(H)\). Let \(G_k\) be any graph obtained from \(G\) by \(k\ge 0\) successive true-twin additions at arbitrary vertices. Then
+\begin{equation}\label{eq:twin-prod}
+ h(m+k)\le \pi(G_k\boxprod H)\le h(k+p-1)+p(q-1)+1.
+\end{equation}
+In particular, \(\pi(G_k\boxprod H)-|V(G_k\boxprod H)|\) is bounded above by \(h(p-m-1)+p(q-1)+1\), independently of \(k\) and of where the twins are added. Consequently, whenever \(q>h\), Graham's inequality \(\pi(G_k\boxprod H)\le \pi(G_k)\pi(H)\) holds for every
+\begin{equation}\label{eq:k-thresh}
+ k\ge \frac{(p-m)q+(p-1)(h-1)}{q-h}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We first verify by induction on \(k\ge 0\) that \(\pi_t(G_k)\le pt+k\) for every \(t\ge 1\). At \(k=0\), partitioning \(pt\) pebbles into \(t\) groups of size \(p\) gives \(\pi_t(G)\le pt\). For the inductive step from \(G_{c}\) to \(G_{c+1}\) (adding one true twin \(x'\) of a vertex \(x\) of \(G_c\)), assume \(\pi_t(G_c)\le pt+c\) for all \(t\ge 1\). For a root \(v\notin\{x,x'\}\), compressing the pair \(\{x,x'\}\) onto \(x\) as in Case~1 of Theorem~\ref{thm:Ak-defect} loses at most one pebble, leaving at least \(pt+c\) pebbles on \(G_c\), which solves \((v,t)\) and lifts to \(G_{c+1}\). For a root \(v\in\{x,x'\}\), let \(a=C(v)\) and let \(b=\lfloor C(x')/2\rfloor\) be the number of pairs on the twin \(x'\) (relabelled if \(v=x'\)). If \(a+b\ge t\), direct moves solve \((v,t)\). Otherwise \(a+b<t\) and \(C(x')\le 2b+1\), so the stock on \(V(G_c)\setminus\{x\}\) is at least
+\[
+ (pt+c+1)-a-(2b+1)=pt+c-a-2b\ge p(t-a-b)+c,
+\]
+since \(p\ge 2\) implies \((p-1)a+(p-2)b\ge 0\). Applying the induction hypothesis on the copy \(G_{c+1}-x'\cong G_c\) delivers the remaining \(t-a-b\) pebbles to \(v\). This proves \(\pi_t(G_k)\le pt+k\) for all \(k\ge 0\) and \(t\ge 1\).
+
+Now fix a root \((r,s)\) of \(G_k\boxprod H\) and a configuration \(C\) on \(G_k\boxprod H\) that is not \((r,s)\)-solvable. For each \(y\in V(H)\), let \(b_y\ge 0\) be the maximum number of pebbles that the \(G_k\)-fiber \(G_k\boxprod\{y\}\) can deliver to \((r,y)\) using moves solely within that fiber. Because that fiber cannot deliver \(b_y+1\) pebbles to \((r,y)\), its initial mass satisfies
+\[
+ |C|_{G_k\boxprod\{y\}}|\le \pi_{b_y+1}(G_k)-1\le p(b_y+1)+k-1.
+\]
+If \(\sum_{y\in V(H)}b_y\ge q=\pi(H)\), performing the independent fiber deliveries places at least \(q\) pebbles in the \(H\)-layer \(\{r\}\boxprod H\), which then solves \((r,s)\). Hence \(\sum_{y\in V(H)}b_y\le q-1\), and summing over all \(h\) vertices of \(H\) gives
+\[
+ |C|\le \sum_{y\in V(H)}\bigl(p(b_y+1)+k-1\bigr)\le h(k+p-1)+p(q-1).
+\]
+Adding \(1\) proves the upper bound in~\eqref{eq:twin-prod}, while \(|V(G_k\boxprod H)|=h(m+k)\) gives the lower bound. Finally, since \(\pi(G_k)\ge m+k\), comparing the upper bound with \((m+k)q\) gives
+\[
+ (m+k)q-\bigl(h(k+p-1)+p(q-1)+1\bigr)=k(q-h)-(p-m)q-(p-1)(h-1),
+\]
+which is nonnegative precisely under~\eqref{eq:k-thresh} when \(q>h\).
+\end{proof}
+
+\begin{corollary}[An infinite family of Lemke\(\times\)Lemke products satisfying Graham's conjecture]\label{cor:lemke-lemke}
+Let \(A_k\) be the clique-enlarged Lemke graph of Theorem~\ref{thm:Ak-defect}, and let \(H\) be the ten-vertex graph of Cusack, Powers, and Bekmetjev~\cite[Fig.~9]{CusackPowersBekmetjev18} on vertices \(\{0,\dots,9\}\) with edge list
+\[
+ \texttt{01 02 13 15 24 36 37 38 45 46 47 48 59 69 79 89}.
+\]
+Then \(H\) is a Lemke graph with \(|V(H)|=10\), \(\pi(H)=11\), and \(\delta(H)\ge 2\). For every integer \(k\ge 0\),
+\[
+ \pi(A_k\boxprod H)\le 10k+151,
+\]
+and for every integer \(k\ge 63\), both factors \(A_k\) and \(H\) fail the two-pebbling property while
+\[
+ \pi(A_k\boxprod H)\le 10k+151\le 11(8+k)=\pi(A_k)\pi(H).
+\]
+\end{corollary}
+
+\begin{proof}
+The companion script \texttt{verify\_pebbling.py} independently certifies \(\pi(H)=11\) via \(4{,}518\) rooted upper-cover boxes together with the exact \((0,1)\)-unsolvable ten-pebble board
+\[
+ C_1=(0,0,0,0,0,0,1,1,1,7)
+\]
+(certified by a closed negative state set of size \(130\) backed by Proposition~\ref{prop:fractional}), and certifies that the \(18\)-pebble board
+\[
+ C_2=(0,0,0,1,1,0,1,1,1,13)
+\]
+is \((0,2)\)-unsolvable (closed negative state set of size \(3{,}875\)), showing \(|C_2|+|\supp(C_2)|=24>22=2\pi(H)\), so \(H\) is a Lemke graph. Substituting \(m=p=8\), \(h=10\), \(q=11\) into Theorem~\ref{thm:twin-product} yields \(\pi(A_k\boxprod H)\le 10(k+7)+8\cdot 10+1=10k+151\) and threshold \(k\ge (0+7\cdot 9)/1=63\). By Theorem~\ref{thm:Ak-defect}, \(\pi(A_k)=8+k\) and \(\delta(A_k)=2\) for all \(k\ge 0\).
+\end{proof}
+
+\section{Order-Eight Lemke Products: Dense and Antipodal Regimes}\label{sec:lemke}
+
+Cusack, Green, Bekmetjev, and Powers~\cite{CusackGreenBekmetjevPowers19} established that up to isomorphism there are precisely \(22\) Lemke graphs on \(8\) vertices (and \(306\) on \(9\) vertices), all of diameter \(3\) and Class~\(0\). Under spanning-subgraph inclusion, the \(22\) order-eight Lemke graphs are generated upward by three edge-minimal graphs \(L_1,L_2,L_3\) (Table~\ref{tab:min-lemke}), where \(L_1\) is the classical eight-vertex Lemke graph. Note that if \(G'\subseteq G\) and \(H'\subseteq H\) are spanning subgraphs, then \(\pi(G\boxprod H)\le \pi(G'\boxprod H')\).
+
+\begin{table}[t]
+\centering
+\caption{The three spanning-minimal order-eight Lemke graphs (zero-based labels corresponding to \(1,\dots,8\) in~\cite{PulajWoodYerger24} shifted by \(-1\)).}
+\label{tab:min-lemke}
+\begin{tabular}{@{}cl@{}}
+\toprule
+Factor & Undirected edge list \\
+\midrule
+\(L_1\) & \texttt{01 06 12 23 25 27 34 36 45 46 47 56 67} \\
+\(L_2\) & \texttt{01 05 12 15 23 26 34 36 37 45 56 57} \\
+\(L_3\) & \texttt{01 05 12 23 24 26 34 36 37 45 47 56 57 67} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We first clarify the exact reach of any all-support theorem for the single square \(L_1\boxprod L_1\).
+
+\begin{proposition}[Spanning-inclusion scope of \(L_1\boxprod L_1\)]\label{prop:span-count}
+Among the \(22\) isomorphism classes of order-eight Lemke graphs, the number of classes containing each nonempty subset of \(\{L_1,L_2,L_3\}\) as spanning subgraphs is given by Table~\ref{tab:span-mult}. In particular, exactly \(8\) of the \(22\) graphs contain \(L_1\) as a spanning subgraph, so \(\pi(L_1\boxprod L_1)=64\) implies \(\pi(L\boxprod L')=64\) for exactly \(\binom{8+1}{2}=36\) of the \(\binom{22+1}{2}=253\) unordered products of order-eight Lemke graphs, leaving the remaining five minimal products \(L_1\boxprod L_2,L_1\boxprod L_3,L_2\boxprod L_2,L_2\boxprod L_3,L_3\boxprod L_3\) open.
+\end{proposition}
+
+\begin{proof}
+Exhaustive search over all bijective edge-preserving maps from \(L_1,L_2,L_3\) into each of the \(22\) order-eight Lemke graphs in \texttt{verification/verify\_pebbling.py} yields the exact counts in Table~\ref{tab:span-mult}. Summing the four columns containing \(1\) gives \(2+2+2+2=8\) factors containing \(L_1\). Because every product of two order-eight Lemke graphs has order \(64\), \(\pi(L\boxprod L')\ge 64\), and spanning inclusion transfers the upper bound \(64\) from \(L_1\boxprod L_1\) to all \(\binom{9}{2}=36\) unordered pairs among those eight factors.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Partition of the \(22\) order-eight Lemke graphs by the subset of minimal spanning factors \(\{L_1,L_2,L_3\}\) they contain.}
+\label{tab:span-mult}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Minimal factors contained & \(\{1\}\) & \(\{2\}\) & \(\{3\}\) & \(\{1,2\}\) & \(\{1,3\}\) & \(\{2,3\}\) & \(\{1,2,3\}\) \\
+\midrule
+Number of order-eight Lemke graphs & 2 & 10 & 2 & 2 & 2 & 2 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We now prove two unconditional theorems covering \emph{all} \(253\) unordered order-eight Lemke products, independently of~\cite{Yang26}.
+
+\subsection{Dense configurations: support at least 56}
+
+When a \(64\)-pebble configuration on a \(64\)-vertex product \(X=L\boxprod L'\) occupies nearly every vertex, pebbles can \emph{slide} effortlessly across occupied regions: along any path whose internal vertices each hold at least one pebble, a pair of pebbles at the start sends one pebble all the way to the end, spending each internal singleton once. Consequently, a losing board must wall off every surplus pair from the root using a small set of empty vertices. Because each minimal factor \(L_i\) is \(2\)-connected, small vertex cuts in \(L_i\boxprod L_j\) are tightly localized, enabling an exhaustive exact proof across all six minimal products.
+
+\begin{theorem}[Dense configurations on all order-eight Lemke products]\label{thm:dense}
+Let \(L\) and \(L'\) be any two of the \(22\) order-eight Lemke graphs. Every configuration \(C\) of \(64\) pebbles on \(L\boxprod L'\) with \(|\supp(C)|\ge 56\) is \((r,1)\)-solvable for every root \(r\in V(L\boxprod L')\).
+\end{theorem}
+
+\begin{proof}
+By spanning inclusion, it suffices to prove the theorem for the six minimal products \(X=L_i\boxprod L_j\) (\(1\le i\le j\le 3\)). Suppose \(C\) is an \((r,1)\)-unsolvable configuration of mass \(64\) with \(|\supp(C)|\ge 56\). Then \(C(r)=0\), and the set \(S=\{v\in V(X)\setminus\{r\}:C(v)=0\}\) of other empty vertices has size \(|S|\le 7\). Let \(A\) be the connected component of \(r\) in \(X-S\). If any vertex of \(A\) held at least two pebbles, a slide inside \(A\) would reach \(r\); hence every vertex of \(A\setminus\{r\}\) holds exactly one pebble, and every vertex of \(V(X)\setminus(A\cup S)\) holds at least one pebble. Because \(|C|=|V(X)|\), the total \emph{surplus} \(\sum_{v\notin A\cup S}(C(v)-1)\) equals \(|S|+1\ge 1\). In particular \(X-S\) is disconnected, and moving a single pebble into any vertex of \(A\) suffices to reach \(r\) (by sliding along \(A\)).
+
+\emph{Exhaustive separator enumeration.} Each minimal factor \(L_i\) is \(2\)-connected. Because \(|S|\le 7<8\), some row \(\{u\}\boxprod L_j\) and some column \(L_i\boxprod\{v\}\) are disjoint from \(S\), and together they lie inside a single connected component of \(X-S\). Let \(B\) be any other component of \(X-S\). In every row that \(B\) meets, its horizontal neighbourhood in that row outside \(B\) lies in \(S\) and has size at least \(2\) (since deleting at most one vertex of the \(2\)-connected factor \(L_j\) cannot separate \(B\)'s section in that row from the intact column). Hence \(B\) meets at most \(\lfloor |S|/2\rfloor\le 3\) rows, and symmetrically at most \(3\) columns; both coordinate projections of \(B\) are connected.
+
+The verifier enumerates all connected row and column projections of sizes \(1\) through \(3\), all nonempty subsets inside the resulting at-most-\(3\times 3\) rectangles whose external vertex boundary has size at most \(7\) and leaves at least one vertex outside the closed neighbourhood, and all supersets of those boundaries up to size \(7\) that actually disconnect \(X\). Table~\ref{tab:cuts} records the exact counts of all \(1{,}235{,}868\) labelled separating sets \(S\) with \(|S|\le 7\) across the six minimal products (none exist for \(|S|\le 3\)); an independent path-transversal enumeration in \texttt{verification/verify\_pebbling.py --crosscheck-cuts} reproduces every entry of Table~\ref{tab:cuts} without using the projection bound.
+
+\begin{table}[t]
+\centering
+\caption{Exact counts of labelled separating sets \(S\subset V(L_i\boxprod L_j)\) of sizes \(4\) through \(7\) (zero exist for \(|S|\le 3\)), together with the number of symmetry-reduced residual boards requiring explicit move replays.}
+\label{tab:cuts}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Minimal product & \(|S|=4\) & \(|S|=5\) & \(|S|=6\) & \(|S|=7\) & Residual replays \\
+\midrule
+\(L_1\boxprod L_1\) & 4 & 248 & 7{,}559 & 150{,}961 & 0 \\
+\(L_1\boxprod L_2\) & 6 & 369 & 11{,}156 & 220{,}985 & 0 \\
+\(L_1\boxprod L_3\) & 4 & 242 & 7{,}210 & 140{,}996 & 0 \\
+\(L_2\boxprod L_2\) & 9 & 549 & 16{,}458 & 323{,}185 & 8{,}910 \\
+\(L_2\boxprod L_3\) & 6 & 360 & 10{,}637 & 206{,}294 & 0 \\
+\(L_3\boxprod L_3\) & 4 & 236 & 6{,}870 & 131{,}520 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Biconnected surplus bounds and replays.} Fix a separating set \(S\) (up to factor automorphisms and factor swap when \(i=j\)), a destination component \(A\), and another component \(B\) of \(X-S\). Any vertex \(w\in S\) adjacent to \(A\) delivers a pebble into \(A\) as soon as two pebbles reach \(w\). Let \(K\) be any biconnected subgraph of \(X[B\cup\{w\}]\) containing \(w\) (or a single edge \(bw\) with \(b\in B\)). On a losing board, the vertices of \(K\setminus\{w\}\) can carry total surplus at most \(2\): indeed, a surplus of \(3\) among occupied vertices yields two disjoint pairs of pebbles, either at distinct vertices \(a,b\in K\setminus\{w\}\) or both at a single vertex \(a\). By Menger's theorem in the biconnected graph \(K\) (with a direct edge \(aw\) reused twice if \(a=b\) is adjacent to \(w\)), there are two internally vertex-disjoint paths in \(K\) from those two pairs to \(w\); executing slides along both paths uses disjoint internal singletons and delivers two pebbles to \(w\), contradicting unsolvability.
+
+For each component \(B\ne A\), the verifier packs vertex-disjoint subsets covered by such biconnected blocks (charging surplus cap \(2\) per block) and bounds any remaining individual vertex \(v\in B\) by tracking the exact extra stock needed along an explicit path into \(A\) (working backward from demand \(1\) in \(A\): a guaranteed occupied predecessor needs \(2d-1\) extra pebbles to supply demand \(d\), and an empty predecessor needs \(2d\)). Summing these valid upper caps over all components \(B\ne A\) immediately drops strictly below the mandatory surplus \(|S|+1\) for every single cut in five of the six minimal products. In \(L_2\boxprod L_2\), the remaining \(8{,}910\) symmetry-reduced surplus allocations of exact total \(|S|+1\) under the caps are each solved by an explicitly replayed legal move sequence in \texttt{verification/verify\_pebbling.py}.
+\end{proof}
+
+\subsection{An exhaustive \texorpdfstring{\(2^{36}\)}{2\textasciicircum 36}-board antipodal family}
+
+Theorem~\ref{thm:dense} handles supports \(56\) through \(64\), while~\cite{PulajWoodYerger24} handles supports \(1\) through \(4\). In the intermediate support range, our hypercube construction in Theorem~\ref{thm:two-stage} suggests a natural stress family on \(L\boxprod L'\): place a large pile at an antipodal corner \((x,y)\) at distance \(6\) from the root \((r,s)\) and sprinkle singletons across the \(36\) interior vertices avoiding the source and target rows and columns (Table~\ref{tab:antipodal-layout}). Just as in Theorem~\ref{thm:two-stage}, every nonempty interior subset defeats both two-stage routing orders. We prove that all \(2^{36}=68{,}719{,}476{,}736\) such configurations are nonetheless solvable across all \(253\) order-eight Lemke products.
+
+\begin{table}[t]
+\centering
+\caption{Layout of the antipodal family in Theorem~\ref{thm:antipodal} for \(d_L(x,r)=d_{L'}(y,s)=3\) and \(U\subseteq I=(V(L)\setminus\{r,x\})\times(V(L')\setminus\{s,y\})\).}
+\label{tab:antipodal-layout}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+First coordinate & Source column \(y\) & Six interior columns & Target column \(s\) \\
+\midrule
+Source row \(x\) & \(64-|U|\) & \(0\) & \(0\) \\
+Six interior rows & \(0\) & \(1\) on \(U\), \(0\) off \(U\) & \(0\) \\
+Target row \(r\) & \(0\) & \(0\) & target \((r,s)\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Exhaustive \(2^{36}\) antipodal interior family]\label{thm:antipodal}
+Let \(L,L'\) be any two of the \(22\) order-eight Lemke graphs, and let \((r,s),(x,y)\in V(L\boxprod L')\) satisfy \(d_L(x,r)=d_{L'}(y,s)=3\). Put \(I=(V(L)\setminus\{r,x\})\times(V(L')\setminus\{s,y\})\). For every subset \(U\subseteq I\), the \(64\)-pebble configuration placing \(1\) pebble on each cell of \(U\) and \(64-|U|\) pebbles on \((x,y)\) is \(((r,s),1)\)-solvable. Whenever \(U\ne\varnothing\), no two-stage strategy solves this configuration in either coordinate order.
+\end{theorem}
+
+\begin{proof}
+For the two-stage failure when \(U\ne\varnothing\), notice that in the first stage only the fiber containing \((x,y)\) can move (all other fibers hold only singletons and have zero stock in the target layer). Because \(64-|U|\le 63\), at most \(\lfloor 63/8\rfloor=7\) pebbles reach \((r,y)\) or \((x,s)\), all at distance \(3\) from \((r,s)\), so Proposition~\ref{prop:fractional} blocks the second stage in both coordinate orders.
+
+For unrestricted solvability, consider the \(8\)-vertex graph \(F\) on \(\{0,\dots,7\}\) with edge list
+\[
+ \texttt{01 02 13 24 25 26 37 47 57 67}.
+\]
+The verifier checks all \(48\) ordered antipodal pairs \((u,v)\) at distance \(3\) across the \(22\) order-eight Lemke graphs and constructs for each one a bijective edge-preserving embedding of \(F\) mapping \(\{0,7\}\) onto \(\{u,v\}\) (in one of the two orders). It therefore suffices to solve all \(2^{36}\) subsets \(U\) on \(F\boxprod F\) for the three inequivalent target orientations \((0,0)\), \((7,0)\), and \((7,7)\) (with source at the opposite corner in each coordinate).
+
+Each legal move sequence on \(F\boxprod F\) is recorded by its signature \((b,W)\), where \(W\subseteq I\) is the set of interior singletons actually used and \(b\) is the exact corner stock consumed; the verifier replays every signature move by move from \((b,W)\) (and under endpoint-fixing automorphisms of \(F\boxprod F\)). Given a partial assignment \((D,P)\) of disjoint subsets \(D,P\subseteq I\) declaring cells in \(D\) empty and cells in \(P\) occupied, every completion \(U\) satisfies \(|U|\le 36-|D|\), hence has corner stock at least \(28+|D|\). At each tree node, the verifier supplies a replayed signature \((b,W)\) with \(b\le 28+|D|\) and \(W\cap D=\varnothing\). Setting \(B=W\setminus P=\{w_1,\dots,w_s\}\), every completion containing \(B\) is solved immediately (accounting for \(2^{36-|D|-|P|-s}\) boards), while the remaining completions partition disjointly into \(s\) children indexed by the first missing cell \(w_j\) (declaring \(w_1,\dots,w_{j-1}\) occupied and \(w_j\) empty). Because every child strictly enlarges \(D\), recursion terminates, and the verifier checks exact partition conservation \(2^{f-s}+\sum_{j=1}^s c_j=2^f\) at every node, where \(f=36-|D|-|P|\). For the three orientations \((0,0)\), \((7,0)\), and \((7,7)\), the certified partition trees have \(136{,}808\), \(232{,}152\), and \(99{,}713\) nodes using \(1{,}587\), \(612\), and \(302\) replayed move signatures respectively, and each root count equals exactly \(2^{36}=68{,}719{,}476{,}736\).
+\end{proof}
+
+\begin{remark}[Higher target demand]
+With corner stock \(64t-|U|\) and singletons on \(U\subseteq I\), reserving \(64(t-1)\) pebbles at \((x,y)\) for \(t-1\) geodesic deliveries and applying Theorem~\ref{thm:antipodal} to the remaining \(64-|U|\) pebbles delivers \(t\) pebbles to \((r,s)\), whereas any two-stage strategy still delivers at most \(t-1\) whenever \(U\ne\varnothing\).
+\end{remark}
+
+\section{Exact Computational Verification and Adversarial Search}
+
+All finite certificates supporting Theorems~\ref{thm:Ak-defect}, \ref{thm:dense}, and~\ref{thm:antipodal}, Corollary~\ref{cor:lemke-lemke}, and Proposition~\ref{prop:span-count} are verified offline by the standalone standard-library Python program \texttt{verify\_pebbling.py} in the \texttt{verification/} directory, which uses exclusively exact integer arithmetic and explicit \texttt{RuntimeError} checks with zero \texttt{assert} statements. In addition to the proved theorems above, the script executes the following independent checks and adversarial counterexample searches:
+
+\begin{enumerate}
+ \item \emph{Recertification of all \(328\) published Lemke graphs of orders eight and nine.} Embedding the \(22\) order-eight and \(306\) order-nine Lemke graphs of~\cite{CusackGreenBekmetjevPowers19}, the verifier certifies \(\pi(G)=|V(G)|\) on the \(3\) minimal order-eight and \(19\) minimal order-nine graphs via \(1{,}302\) and \(23{,}317\) exact rooted upper-cover boxes, transports explicit two-pebbling violations downward from the \(1\) maximal order-eight and \(3\) maximal order-nine graphs (\texttt{HQjVVVj}, \texttt{HCXj]]\}}, \texttt{HQhTVV\{}), and proves exact two-pebbling defect \(\delta(G)=2\) for all \(328\) entries via \(55{,}198\) and \(1{,}641{,}540\) exact proof boxes across \(17\) and \(125\) rooted orbits.
+ \item \emph{Adversarial search across Lemke products.} Using deterministic tensor allocations seeded from paired factor-violation boards, the verifier solves all \(53{,}956\) unordered pairs (with repetition) among the \(328\) catalogue Lemke graphs plus \(990\) pairs involving \(A_2,A_3,A_4\) (\(54{,}946\) product boards in total, replayed through \(33\) edge templates). Across the six minimal order-eight products, it further solves \(24{,}192\) fixed-seed boards sweeping every root and every root-free support size \(1,\dots,63\) (including \(8{,}064\) boards in supports \(10\) through \(30\)). No counterexample to Graham's conjecture was found.
+ \item \emph{Regression and solver cross-checks.} The verifier checks Proposition~\ref{prop:balance} against exact state-space reachability on \(490\) small instances, verifies control pebbling numbers (\(\pi(C_5)=5\), \(\pi(C_7)=11\), \(\pi(P_4)=8\), \(\pi(K_{1,3})=5\), \(\pi(Q_3)=8\), \(\pi(\text{Petersen})=10\), and the six-vertex diameter-two Class-\(1\) graph with \(\pi=7\)), and terminates with exit code~\(0\) and byte-identical output under both \texttt{python3 -I -B} and \texttt{python3 -O -I -B} when invoked on the verifier script.
+\end{enumerate}
+
+Combining Theorem~\ref{thm:dense} with the support-at-most-four theorem of~\cite{PulajWoodYerger24} and the large-pile exclusions of~\cite{Uyar26}, any hypothetical counterexample on the five remaining minimal order-eight Lemke products must have support in \([5,55]\), largest pile at most \(45\), and lie outside the \(2^{36}\) antipodal configurations of Theorem~\ref{thm:antipodal}. For the universal multiplier, Theorem~\ref{thm:two-stage} shows that the first genuinely untested general relaxation is three-stage routing (allowing two coordinate switches).
+
+\section*{Author contributions and use of AI}
+
+Peiwei Wu and Qian Peng conceived the research program, posed the questions, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+
+\bibitem{AsplundHurlbertKenter18}
+J.~Asplund, G.~Hurlbert, and F.~Kenter,
+\emph{Pebbling on graph products and other binary graph constructions},
+Australas.\ J.\ Combin.\ \textbf{71} (2018), 246--260.
+
+\bibitem{Chung89}
+F.~R.~K.~Chung,
+\emph{Pebbling in hypercubes},
+SIAM J.\ Discrete Math.\ \textbf{2} (1989), 467--472.
+
+\bibitem{ClarkeHochbergHurlbert97}
+T.~A.~Clarke, R.~A.~Hochberg, and G.~H.~Hurlbert,
+\emph{Pebbling in diameter two graphs and products of paths},
+J.\ Graph Theory \textbf{25} (1997), 119--128.
+
+\bibitem{CusackGreenBekmetjevPowers19}
+C.~A.~Cusack, A.~Green, A.~Bekmetjev, and M.~Powers,
+\emph{Graph pebbling algorithms and Lemke graphs},
+Discrete Appl.\ Math.\ \textbf{262} (2019), 72--82.
+
+\bibitem{CusackPowersBekmetjev18}
+C.~A.~Cusack, M.~Powers, and A.~Bekmetjev,
+\emph{Doppelgangers and Lemke graphs},
+Discrete Math.\ \textbf{341} (2018), 2686--2693.
+
+\bibitem{FloccoPulajYerger23}
+D.~Flocco, J.~Pulaj, and C.~Yerger,
+\emph{Automating weight function generation in graph pebbling},
+preprint, arXiv:2312.12618 (2023).
+
+\bibitem{GaoYin17}
+Z.-T.~Gao and J.-H.~Yin,
+\emph{Lemke graphs and Graham's pebbling conjecture},
+Discrete Math.\ \textbf{340} (2017), 2318--2332.
+
+\bibitem{Herscovici26}
+D.~S.~Herscovici,
+\emph{Pebbling Cartesian products of \(C_5\)},
+Discrete Math.\ \textbf{349} (2026), 114943.
+
+\bibitem{HerscoviciHesterHurlbert13}
+D.~S.~Herscovici, B.~D.~Hester, and G.~H.~Hurlbert,
+\emph{\(t\)-pebbling and extensions},
+Graphs Combin.\ \textbf{29} (2013), 955--975.
+
+\bibitem{Huang26}
+X.~Huang,
+\emph{The pebbling number of the Cartesian powers of the \(5\)-cycle},
+Zenodo preprint, December 5, 2026, \href{https://doi.org/10.5281/zenodo.24853887}{doi:10.5281/zenodo.24853887}.
+
+\bibitem{KenterSkipperWilson19}
+F.~Kenter, D.~Skipper, and D.~Wilson,
+\emph{Computing bounds on product-graph pebbling numbers},
+preprint, arXiv:1905.08683 (2019).
+
+\bibitem{MilansClark06}
+K.~Milans and B.~Clark,
+\emph{The complexity of graph pebbling},
+SIAM J.\ Discrete Math.\ \textbf{20} (2006), 769--798.
+
+\bibitem{Nobles26}
+L.~H.~Nobles,
+\emph{The pebbling number of the Lemke square is at most \(94\)},
+Zenodo preprint, November 30, 2026, \href{https://doi.org/10.5281/zenodo.24687850}{doi:10.5281/zenodo.24687850}.
+
+\bibitem{PachterSnevilyVoxman95}
+L.~Pachter, H.~S.~Snevily, and B.~Voxman,
+\emph{On pebbling graphs},
+Congr.\ Numer.\ \textbf{107} (1995), 65--80.
+
+\bibitem{Pleanmani19}
+N.~Pleanmani,
+\emph{Graham's pebbling conjecture holds for the product of a graph and a sufficiently large complete bipartite graph},
+Discrete Math.\ Algorithms Appl.\ \textbf{11} (2019), 1950068.
+
+\bibitem{PleanmaniNupoWorawiset22}
+N.~Pleanmani, N.~Nupo, and S.~Worawiset,
+\emph{Bounds for the pebbling number of product graphs},
+Trans.\ Comb.\ \textbf{11} (2022), no.~4, 317--326.
+
+\bibitem{PulajWoodYerger24}
+J.~Pulaj, K.~Wood, and C.~Yerger,
+\emph{Bilevel programming for pebbling numbers of Lemke graph products},
+preprint, arXiv:2411.19314 (2024).
+
+\bibitem{SnevilyFoster00}
+H.~S.~Snevily and J.~A.~Foster,
+\emph{The \(2\)-pebbling property and a conjecture of Graham's},
+Graphs Combin.\ \textbf{16} (2000), 231--244.
+
+\bibitem{Uyar26}
+A.~Uyar,
+\emph{\(64 \le \pi(L_1 \boxprod L_1) \le 78\) in Lean~4: An upper bound for the Lemke square and exact \(t\)-pebbling thresholds of the Lemke graph},
+Zenodo preprint, December 3, 2026, \href{https://doi.org/10.5281/zenodo.24765088}{doi:10.5281/zenodo.24765088}.
+
+\bibitem{Yang26}
+J.~Yang,
+\emph{The pebbling number of the square of the classical Lemke graph is \(64\)},
+Zenodo preprint, December 10, 2026, \href{https://doi.org/10.5281/zenodo.25019372}{doi:10.5281/zenodo.25019372}.
+
+\end{thebibliography}
+\end{document}

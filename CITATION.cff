@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "Please cite the preprint when referring to the theorems or the accompanying verifier."
+title: "Clique Enlargements, Lemke Products, and the Two-Stage Barrier in Graham's Pebbling Conjecture"
+authors: &authors
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+version: "1.0.0"
+date-released: 2026-12-11
+doi: "10.5281/zenodo.25066983"
+repository-code: "https://github.com/zxcipo753/graham-pebbling-infinite-lemke-products-and-two-stage-barrier"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - graph pebbling
+  - Graham's pebbling conjecture
+  - Cartesian product of graphs
+  - Lemke graphs
+  - two-pebbling property
+  - clique enlargements
+preferred-citation:
+  type: unpublished
+  title: "Clique Enlargements, Lemke Products, and the Two-Stage Barrier in Graham's Pebbling Conjecture"
+  authors: *authors
+  year: 2026
+  month: 12
+  doi: "10.5281/zenodo.25066983"
+  notes: "Preprint, December 11, 2026."

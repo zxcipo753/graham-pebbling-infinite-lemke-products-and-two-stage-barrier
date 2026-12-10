@@ -1,0 +1,55 @@
+{
+  "metadata": {
+    "resource_type": {"id": "publication-preprint"},
+    "title": "Clique Enlargements, Lemke Products, and the Two-Stage Barrier in Graham's Pebbling Conjecture",
+    "creators": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "given_name": "Peiwei",
+          "family_name": "Wu",
+          "identifiers": [
+            {"scheme": "orcid", "identifier": "0009-0008-3096-1669"}
+          ]
+        },
+        "affiliations": []
+      },
+      {
+        "person_or_org": {
+          "type": "personal",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [
+            {"scheme": "orcid", "identifier": "0009-0009-2486-2485"}
+          ]
+        },
+        "affiliations": []
+      }
+    ],
+    "publisher": "Zenodo",
+    "publication_date": "2026-12-11",
+    "version": "1.0.0",
+    "description": "<p>We establish four results on Graham's pebbling conjecture (&pi;(G &#9633; H) &le; &pi;(G)&pi;(H)). First, for any finite connected graphs G and H with |V(G)| &ge; 2, enlarging vertices of G into arbitrary nonempty cliques via k true-twin additions yields a graph G<sub>k</sub> whose product pebbling number satisfies h(m+k) &le; &pi;(G<sub>k</sub> &#9633; H) &le; h(k+p&minus;1) + p(q&minus;1) + 1 (bounded additive excess independent of k). Whenever &pi;(H) &gt; |V(H)|, Graham's inequality holds for all k &ge; ((p&minus;m)q + (p&minus;1)(h&minus;1)) / (q&minus;h) without any two-pebbling assumption on either factor. Combined with an exact all-t formula &pi;<sub>t</sub>(A<sub>k</sub>) = 8t + k and exact two-pebbling defect &delta;(A<sub>k</sub>) = 2 for clique enlargements of the maximal order-eight Lemke graph, this gives an explicit infinite family A<sub>k</sub> &#9633; H (k &ge; 63) in which both factors fail the two-pebbling property yet Graham's conjecture holds unconditionally.</p><p>Second, we prove that the universal multiplier 2 is asymptotically sharp for all two-stage routing strategies that switch coordinates at most once, via explicit configurations of mass 2n<sup>2</sup> &minus; 4n + 3 on Q<sub>d</sub> &#9633; Q<sub>d</sub> (n = 2<sup>d</sup>) that defeat both coordinate orders yet are solvable in three stages along a single geodesic.</p><p>Third, across all 253 unordered products of the 22 order-eight Lemke graphs, we prove unconditionally that every 64-pebble configuration with support at least 56 reaches every root, and that all 2<sup>36</sup> = 68,719,476,736 interior-singleton placements paired with complementary antipodal corner stock reach the root while defeating both two-stage orders. We also show by exact spanning-subgraph inclusion that the classical Lemke square transports to exactly 36 of the 253 order-eight Lemke products.</p>",
+    "subjects": [
+      {"subject": "Graph pebbling"},
+      {"subject": "Graham's pebbling conjecture"},
+      {"subject": "Cartesian product of graphs"},
+      {"subject": "Lemke graphs"},
+      {"subject": "Two-pebbling property"},
+      {"subject": "Clique enlargements"}
+    ],
+    "languages": [{"id": "eng"}],
+    "rights": [
+      {"id": "cc-by-4.0"},
+      {"id": "mit"}
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/zxcipo753/graham-pebbling-infinite-lemke-products-and-two-stage-barrier/releases/tag/v1.0.0",
+        "scheme": "url",
+        "relation_type": {"id": "issupplementto"},
+        "resource_type": {"id": "software"}
+      }
+    ]
+  }
+}
